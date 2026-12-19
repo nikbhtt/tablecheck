@@ -64,7 +64,8 @@ def failing_sql(c: Check) -> tuple[str, list[Any]]:
             params.append(p["max"])
         return f"SELECT * FROM {t}{_where(c, '(' + ' OR '.join(conds) + ')')}", params
     if c.kind == "expression":
-        return f"SELECT * FROM {t}{_where(c, f'NOT ({p['expr']})')}", []
+        expr = p["expr"]
+        return f"SELECT * FROM {t}{_where(c, f'NOT ({expr})')}", []
     raise ValueError(c.kind)
 
 
