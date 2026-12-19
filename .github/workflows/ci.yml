@@ -1,0 +1,26 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - name: Example run (the example warehouse has planted problems, so exit code 1 is expected)
+        run: |
+          python examples/make_example.py examples/shop.duckdb
+          mkdir -p out
+          set +e
+          tablecheck run --db duckdb:///examples/shop.duckdb --tests examples/tests.yml \
+            --now 2026-12-18T12:00:00+00:00 --junit out/results.xml --json out/results.json
+          code=$?
+          set -e
+          test "$code" -eq 1
+          python -c "import json; s=json.load(open('out/results.json'))['summary']; assert s['fail']==6 and s['warn']==1, s; print(s)"
