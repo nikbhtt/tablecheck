@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tablecheck"
+version = "0.1.0"
+description = "YAML-declared data tests (not null, unique, accepted values, relationships, freshness) for DuckDB and SQLite, with JUnit output for CI"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = ["duckdb>=0.10", "pyyaml>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+tablecheck = "tablecheck.cli:main"
+
+[tool.setuptools]
+packages = ["tablecheck"]
