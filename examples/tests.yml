@@ -1,0 +1,46 @@
+# Data tests for the example shop warehouse.
+tables:
+  - name: customers
+    tests:
+      - row_count: {min: 1}
+    columns:
+      - name: customer_id
+        tests: [not_null, unique]
+      - name: email
+        tests:
+          - not_null: {severity: warn}
+          - unique
+      - name: country
+        tests:
+          - accepted_values: {values: [IN, US, GB, AE, SG]}
+
+  - name: orders
+    tests:
+      - freshness: {column: loaded_at, warn_after_hours: 24, error_after_hours: 48}
+      - expression: {expr: "ordered_at <= loaded_at", name: "orders loaded after they were placed"}
+    columns:
+      - name: order_id
+        tests: [not_null, unique]
+      - name: customer_id
+        tests:
+          - relationships: {to: customers, field: customer_id}
+      - name: status
+        tests:
+          - accepted_values: {values: [paid, shipped, delivered, refunded, cancelled]}
+      - name: amount
+        tests:
+          - range: {min: 0, where: "status <> 'refunded'"}
+      - name: currency
+        tests:
+          - accepted_values: {values: [INR]}
+
+  - name: order_items
+    tests:
+      - unique_combination: {columns: [order_id, line_no]}
+    columns:
+      - name: order_id
+        tests:
+          - relationships: {to: orders, field: order_id}
+      - name: qty
+        tests:
+          - range: {min: 1, max: 100}
